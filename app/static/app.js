@@ -187,6 +187,9 @@ const metricDistance = document.getElementById("metricDistance");
 const metricSimilarity = document.getElementById("metricSimilarity");
 const metricThreshold = document.getElementById("metricThreshold");
 const metricLatency = document.getElementById("metricLatency");
+const accessIcon = document.getElementById("accessIcon");
+const accessDesc = document.getElementById("accessDesc");
+const accessBadge = document.getElementById("accessBadge");
 const rawJsonWrapper = document.getElementById("rawJsonWrapper");
 const rawJsonText = document.getElementById("rawJsonText");
 
@@ -436,6 +439,11 @@ async function runVerificationWithFile(probeFile) {
       scoreValue.textContent = "0";
       statusPill.className = "status-pill text-warning";
       statusPill.textContent = "Error Deteksi";
+      accessIcon.className = "detail-icon bg-warning-subtle text-warning";
+      accessIcon.innerHTML = '<i class="bi bi-exclamation-triangle-fill"></i>';
+      accessDesc.textContent = `Verifikasi gagal (${body.detail || res.status})`;
+      accessBadge.className = "badge rounded-pill text-bg-warning";
+      accessBadge.textContent = "Ditolak";
       renderTickMeter(0);
 
       logs.unshift({
@@ -464,6 +472,19 @@ async function runVerificationWithFile(probeFile) {
       metricSimilarity.textContent = sim.toFixed(4);
       metricThreshold.textContent = `≤ ${thresh.toFixed(2)}`;
       metricLatency.textContent = `${latencyMs} ms`;
+      if (isMatch) {
+        accessIcon.className = "detail-icon bg-success-subtle text-success";
+        accessIcon.innerHTML = '<i class="bi bi-check-circle-fill"></i>';
+        accessDesc.textContent = `Wajah cocok dengan ${emp.name}`;
+        accessBadge.className = "badge rounded-pill text-bg-success";
+        accessBadge.textContent = "Login Berhasil";
+      } else {
+        accessIcon.className = "detail-icon bg-danger-subtle text-danger";
+        accessIcon.innerHTML = '<i class="bi bi-x-circle-fill"></i>';
+        accessDesc.textContent = `Wajah tidak cocok dengan ${emp.name}`;
+        accessBadge.className = "badge rounded-pill text-bg-danger";
+        accessBadge.textContent = "Ditolak";
+      }
 
       rawJsonText.textContent = JSON.stringify(body, null, 2);
       rawJsonWrapper.classList.remove("d-none");
