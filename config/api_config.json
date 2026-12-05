@@ -1,0 +1,38 @@
+{
+  "app_name": "Facelog APTIVA Production API",
+  "version": "1.0.0",
+  "server": {
+    "host": "0.0.0.0",
+    "port": 8001,
+    "workers": 2,
+    "timeout_seconds": 60,
+    "max_file_size_mb": 5
+  },
+  "model": {
+    "name": "facelog-mobilefacenet:0.1",
+    "onnx_path": "artifacts/face_embedder.onnx",
+    "metadata_path": "artifacts/model_metadata.json",
+    "onnx_intra_op_threads": 2,
+    "onnx_inter_op_threads": 1,
+    "image_size": 112,
+    "embedding_dim": 512,
+    "norm_mean": [0.5, 0.5, 0.5],
+    "norm_std": [0.5, 0.5, 0.5]
+  },
+  "detector": {
+    "scale_factor": 1.1,
+    "min_neighbors": 5,
+    "min_face_size": 40,
+    "margin_ratio": 0.15
+  },
+  "verification": {
+    "metric": "cosine_distance",
+    "threshold": 0.62
+  },
+  "supported_extensions": [
+    ".jpg",
+    ".jpeg",
+    ".png",
+    ".webp"
+  ]
+}

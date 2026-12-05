@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Facelog APTIVA — Face Testing Console</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+    crossorigin="anonymous"
+  />
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    rel="stylesheet"
+    crossorigin="anonymous"
+  />
+  <link href="/static/styles.css" rel="stylesheet" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Glass Sidebar -->
+    <aside class="sidebar-card">
+      <div class="brand-row">
+        <span class="brand-mark"><i class="bi bi-stars"></i></span>
+        <span class="fw-bold fs-6">Facelog APTIVA</span>
+      </div>
+
+      <nav class="nav-pill-list" id="sidebarNav">
+        <button type="button" class="nav-pill-item active" data-view="enroll">
+          <span><i class="bi bi-person-plus me-2"></i>Pendaftaran</span>
+          <span class="badge rounded-pill text-bg-dark" id="empCountBadge">0</span>
+        </button>
+        <button type="button" class="nav-pill-item" data-view="verify">
+          <span><i class="bi bi-person-bounding-box me-2"></i>Verifikasi Wajah</span>
+        </button>
+        <button type="button" class="nav-pill-item" data-view="logs">
+          <span><i class="bi bi-clock-history me-2"></i>Riwayat Log</span>
+          <span class="badge rounded-pill text-bg-secondary" id="logCountBadge">0</span>
+        </button>
+        <a href="/openapi.json" class="nav-pill-item">
+          <span><i class="bi bi-braces me-2"></i>OpenAPI JSON</span>
+          <i class="bi bi-box-arrow-up-right small text-muted"></i>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        Facelog APTIVA<br />
+        Face Recognition Testing Console
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <section class="workspace-area">
+      <header class="workspace-header">
+        <div>
+          <h1 class="workspace-title" id="pageTitle">Pendaftaran Pegawai</h1>
+          <p class="workspace-subtitle" id="pageSubtitle">
+            Unggah 1–5 foto atau ambil via kamera untuk mendaftarkan vektor wajah (POST /embed)
+          </p>
+        </div>
+        <div class="header-avatar" title="APTIVA Face Service">
+          <i class="bi bi-shield-check"></i>
+        </div>
+      </header>
+
+      <!-- VIEW 1: Pendaftaran Pegawai -->
+      <div id="view-enroll" class="row g-3 flex-grow-1">
+        <div class="col-lg-6">
+          <div class="face-panel">
+            <div class="row g-2">
+              <div class="col-sm-7">
+                <label for="empNameInput" class="form-label small fw-semibold mb-1">Nama Pegawai</label>
+                <input type="text" id="empNameInput" class="form-control form-control-sm" placeholder="cth: Budi Santoso" />
+              </div>
+              <div class="col-sm-5">
+                <label for="empIdInput" class="form-label small fw-semibold mb-1">NIP / ID</label>
+                <input type="text" id="empIdInput" class="form-control form-control-sm" placeholder="cth: EMP-001" />
+              </div>
+            </div>
+
+            <div class="segmented-toggle" role="group">
+              <input type="radio" class="btn-check" name="enrollMode" id="enrollModeUpload" checked />
+              <label class="btn" for="enrollModeUpload"><i class="bi bi-upload me-1"></i>Upload File</label>
+              <input type="radio" class="btn-check" name="enrollMode" id="enrollModeWebcam" />
+              <label class="btn" for="enrollModeWebcam"><i class="bi bi-camera me-1"></i>Kamera Webcam</label>
+            </div>
+
+            <div id="enrollUploadBox">
+              <input
+                class="form-control form-control-sm"
+                type="file"
+                id="enrollFileInput"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+              />
+            </div>
+
+            <div id="enrollWebcamBox" class="d-none">
+              <div class="webcam-box mb-2">
+                <video id="enrollVideo" autoplay playsinline muted></video>
+                <div class="face-guide"></div>
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <button id="enrollCamStartBtn" type="button" class="btn btn-light btn-sm border">
+                  <i class="bi bi-play-fill me-1"></i>Nyalakan
+                </button>
+                <button id="enrollCamCaptureBtn" type="button" class="btn btn-dark btn-sm flex-grow-1" disabled>
+                  <i class="bi bi-camera-fill me-1"></i>Ambil Foto
+                </button>
+                <button id="enrollCamStopBtn" type="button" class="btn btn-outline-danger btn-sm" disabled>
+                  Matikan
+                </button>
+              </div>
+            </div>
+
+            <div id="enrollQueueWrap" class="d-none">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <small class="text-muted fw-semibold">Antrean Foto (<span id="enrollQueueCount">0</span>/5)</small>
+                <button id="enrollClearQueueBtn" type="button" class="btn btn-link btn-sm text-danger p-0 text-decoration-none">
+                  Kosongkan
+                </button>
+              </div>
+              <div id="enrollPreviews" class="thumb-grid"></div>
+            </div>
+
+            <div id="enrollAlertBox" class="alert py-2 small d-none mb-0" role="alert"></div>
+            <div id="enrollStatusList" class="list-group list-group-flush small"></div>
+
+            <button id="enrollSubmitBtn" type="button" class="btn-ai-dark w-100 mt-auto" disabled>
+              <i class="bi bi-stars"></i>
+              <span>Daftarkan Wajah Pegawai</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="result-panel">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-semibold">Daftar Pegawai Terdaftar</div>
+                <small class="text-muted">Tersimpan di browser (<code>localStorage</code>)</small>
+              </div>
+              <button id="clearEmployeesBtn" type="button" class="btn btn-light btn-sm border text-danger" disabled>
+                Hapus Semua
+              </button>
+            </div>
+
+            <div id="employeeEmptyState" class="text-center text-muted my-auto py-5">
+              <i class="bi bi-people fs-1 d-block mb-2"></i>
+              <div class="small">Belum ada pegawai terdaftar.<br />Daftarkan minimal 1 pegawai di panel kiri.</div>
+            </div>
+
+            <div id="employeeList" class="d-flex flex-column gap-2 overflow-auto"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 2: Simulasi Verifikasi -->
+      <div id="view-verify" class="row g-3 flex-grow-1 d-none">
+        <div class="col-lg-6">
+          <div class="face-panel">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <span class="fw-semibold small">Wajah Uji</span>
+              <select id="verifyEmployeeSelect" class="form-select form-select-sm w-auto flex-grow-1">
+                <option value="">-- Belum ada pegawai terdaftar --</option>
+              </select>
+            </div>
+
+            <div class="segmented-toggle" role="group">
+              <input type="radio" class="btn-check" name="verifyMode" id="verifyModeUpload" checked />
+              <label class="btn" for="verifyModeUpload"><i class="bi bi-upload me-1"></i>Upload Foto Uji</label>
+              <input type="radio" class="btn-check" name="verifyMode" id="verifyModeWebcam" />
+              <label class="btn" for="verifyModeWebcam"><i class="bi bi-camera me-1"></i>Kamera Webcam</label>
+            </div>
+
+            <div id="verifyUploadBox">
+              <input
+                class="form-control form-control-sm"
+                type="file"
+                id="verifyFileInput"
+                accept="image/jpeg,image/png,image/webp"
+              />
+            </div>
+
+            <div class="face-stage">
+              <video id="verifyVideo" autoplay playsinline muted class="d-none"></video>
+              <div id="verifyFaceGuide" class="face-guide d-none"></div>
+              <img id="verifyPreview" class="d-none" alt="Preview foto uji" />
+              <div id="verifyStagePlaceholder" class="face-stage-placeholder">
+                <i class="bi bi-person-bounding-box fs-2 d-block mb-2"></i>
+                Pilih foto atau nyalakan kamera untuk uji presensi
+              </div>
+            </div>
+
+            <div id="verifyWebcamControls" class="d-none d-flex flex-wrap gap-2">
+              <button id="verifyCamStartBtn" type="button" class="btn btn-light btn-sm border">
+                <i class="bi bi-play-fill me-1"></i>Nyalakan
+              </button>
+              <button id="verifyCamCaptureBtn" type="button" class="btn btn-dark btn-sm flex-grow-1" disabled>
+                <i class="bi bi-camera-fill me-1"></i>Ambil &amp; Verifikasi
+              </button>
+              <button id="verifyCamStopBtn" type="button" class="btn btn-outline-danger btn-sm" disabled>
+                Matikan
+              </button>
+            </div>
+
+            <button id="verifySubmitBtn" type="button" class="btn-ai-dark w-100 mt-auto" disabled>
+              <i class="bi bi-stars"></i>
+              <span>Verifikasi Wajah (POST /verify)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="result-panel">
+            <div class="small fw-semibold text-muted">Hasil Verifikasi</div>
+
+            <div class="score-header">
+              <div>
+                <span id="scoreValue" class="score-big">--</span><span class="score-suffix">/100</span>
+              </div>
+              <span id="statusPill" class="status-pill text-secondary">Menunggu Uji</span>
+            </div>
+
+            <div id="tickMeter" class="tick-meter" aria-label="Similarity meter"></div>
+
+            <div id="verifyErrorBox" class="alert alert-danger py-2 small d-none mb-0" role="alert"></div>
+
+            <div class="detail-card">
+              <div class="detail-icon bg-primary-subtle text-primary">
+                <i class="bi bi-rulers"></i>
+              </div>
+              <div class="min-w-0 flex-grow-1">
+                <div class="fw-semibold small">Cosine Distance</div>
+                <div id="metricDistanceDesc" class="text-muted small">Jarak antar vektor embedding (makin kecil makin mirip)</div>
+              </div>
+              <div id="metricDistance" class="fw-bold fs-6">-</div>
+            </div>
+
+            <div class="detail-card">
+              <div class="detail-icon bg-success-subtle text-success">
+                <i class="bi bi-percent"></i>
+              </div>
+              <div class="min-w-0 flex-grow-1">
+                <div class="fw-semibold small">Cosine Similarity</div>
+                <div class="text-muted small">Nilai kemiripan wajah terhadap foto referensi</div>
+              </div>
+              <div id="metricSimilarity" class="fw-bold fs-6">-</div>
+            </div>
+
+            <div class="detail-card">
+              <div class="detail-icon bg-info-subtle text-info">
+                <i class="bi bi-speedometer2"></i>
+              </div>
+              <div class="min-w-0 flex-grow-1">
+                <div class="fw-semibold small">Threshold &amp; Latensi</div>
+                <div class="text-muted small">Batas keputusan model &amp; waktu inferensi CPU</div>
+              </div>
+              <div class="text-end">
+                <div id="metricThreshold" class="fw-bold small">-</div>
+                <div id="metricLatency" class="text-muted small">-</div>
+              </div>
+            </div>
+
+            <div id="rawJsonWrapper" class="d-none mt-auto">
+              <button
+                class="btn btn-link btn-sm px-0 text-decoration-none"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#rawJsonCollapse"
+              >
+                Lihat raw JSON response
+              </button>
+              <div class="collapse" id="rawJsonCollapse">
+                <pre id="rawJsonText" class="json-box mb-0"></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 3: Riwayat Log Uji -->
+      <div id="view-logs" class="d-flex flex-column gap-3 flex-grow-1 d-none">
+        <div class="row g-3 text-center">
+          <div class="col-6 col-md-3">
+            <div class="face-panel p-3 text-center">
+              <div class="text-muted small">Total Uji</div>
+              <div id="statTotal" class="fs-4 fw-bold">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="face-panel p-3 text-center">
+              <div class="text-muted small">Cocok (Match)</div>
+              <div id="statMatch" class="fs-4 fw-bold text-success">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="face-panel p-3 text-center">
+              <div class="text-muted small">Ditolak (Mismatch)</div>
+              <div id="statReject" class="fs-4 fw-bold text-danger">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="face-panel p-3 text-center">
+              <div class="text-muted small">Error Deteksi</div>
+              <div id="statError" class="fs-4 fw-bold text-warning">0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="face-panel flex-grow-1">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+              <div class="fw-semibold">Log Percobaan Verifikasi</div>
+              <small class="text-muted">Mencatat hasil match, mismatch, maupun error deteksi wajah</small>
+            </div>
+            <div class="d-flex gap-2">
+              <button id="exportLogsBtn" type="button" class="btn btn-light btn-sm border" disabled>
+                <i class="bi bi-download me-1"></i>Export JSON
+              </button>
+              <button id="clearLogsBtn" type="button" class="btn btn-outline-danger btn-sm" disabled>
+                Bersihkan Log
+              </button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 small">
+              <thead class="table-light">
+                <tr>
+                  <th>Waktu</th>
+                  <th>Pegawai Target</th>
+                  <th>Status</th>
+                  <th>Distance</th>
+                  <th>Similarity</th>
+                  <th>Threshold</th>
+                  <th>Latensi</th>
+                  <th>Catatan</th>
+                </tr>
+              </thead>
+              <tbody id="logsTableBody">
+                <tr>
+                  <td colspan="8" class="text-center text-muted py-4">Belum ada riwayat pengujian.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    crossorigin="anonymous"
+  ></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+services:
+  facelog-model:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: facelog-model:v1
+    container_name: facelog-model
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./app:/app/app:ro
+      - ./src:/app/src:ro
+      - ./config:/app/config:ro
+    environment:
+      PORT: "8001"
+      WEB_CONCURRENCY: "2"
+      OMP_NUM_THREADS: "2"
+      FACE_THRESHOLD: "${FACE_THRESHOLD:-0.62}"
+      CORS_ORIGINS: "${CORS_ORIGINS:-http://localhost:8000,http://127.0.0.1:8000}"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8001/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    restart: unless-stopped

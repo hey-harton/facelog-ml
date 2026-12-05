@@ -1,0 +1,16 @@
+{
+  "model_name": "facelog-mobilefacenet:0.1",
+  "backbone": "mobilefacenet",
+  "loss": "arcface",
+  "embedding_dim": 512,
+  "input_name": "input_image",
+  "output_name": "embedding",
+  "input_size": [112, 112],
+  "color_space": "RGB",
+  "normalization": {
+    "mean": [0.5, 0.5, 0.5],
+    "std": [0.5, 0.5, 0.5]
+  },
+  "distance_metric": "cosine_distance",
+  "default_threshold": 0.62
+}
