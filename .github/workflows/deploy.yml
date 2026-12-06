@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   packages: write
 
 env:
@@ -20,6 +20,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
@@ -32,6 +34,22 @@ jobs:
           pip install -r requirements-dev.txt
           python tests/test_inference.py
           pytest tests/ -v
+
+      - name: Compute next release version
+        id: version
+        if: github.event_name != 'pull_request'
+        run: |
+          LAST_TAG=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n 1)
+          if [ -z "$LAST_TAG" ]; then
+            NEXT_TAG="v0.1.0"
+          else
+            VER="${LAST_TAG#v}"
+            IFS='.' read -r MAJOR MINOR PATCH <<< "$VER"
+            NEXT_TAG="v${MAJOR}.${MINOR}.$((PATCH + 1))"
+          fi
+          echo "tag=${NEXT_TAG}" >> "$GITHUB_OUTPUT"
+          echo "prev_tag=${LAST_TAG}" >> "$GITHUB_OUTPUT"
+          echo "title=facelog ${NEXT_TAG}" >> "$GITHUB_OUTPUT"
 
       - name: Set up Docker Buildx
         if: github.event_name != 'pull_request'
@@ -50,9 +68,10 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: docker/metadata-action@v5
         with:
-          images: ${{ env.REGISTRY }}/${{ github.repository }}
+          images: ${{ env.REGISTRY }}/${{ github.repository_owner }}/facelog
           tags: |
             type=raw,value=latest
+            type=raw,value=${{ steps.version.outputs.tag }}
             type=sha,prefix=sha-
 
       - name: Build and push Docker image to GHCR
@@ -65,6 +84,59 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Publish GitHub Release with ONNX artifact
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NEXT_TAG: ${{ steps.version.outputs.tag }}
+          PREV_TAG: ${{ steps.version.outputs.prev_tag }}
+          RELEASE_TITLE: ${{ steps.version.outputs.title }}
+        run: |
+          ONNX_PATH="artifacts/face_embedder.onnx"
+          ONNX_SIZE=$(du -m "$ONNX_PATH" | cut -f1)
+          ONNX_SHA=$(sha256sum "$ONNX_PATH" | awk '{print $1}')
+          OWNER_LOWER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+
+          if [ -n "$PREV_TAG" ]; then
+            CHANGES=$(git log "${PREV_TAG}..HEAD" --pretty=format:"- %s (%h)" --no-merges)
+          else
+            CHANGES=$(git log -n 5 --pretty=format:"- %s (%h)" --no-merges)
+          fi
+          if [ -z "$CHANGES" ]; then
+            CHANGES="- Rilis build terbaru (${GITHUB_SHA::7})"
+          fi
+
+          cat <<EOF | sed 's/^          //' > release_notes.md
+          ## Ringkasan Model
+          - **Backbone:** MobileFaceNet (ArcFace)
+          - **Embedding:** 512-D (L2-normalized)
+          - **Input:** \`112×112 RGB\`, normalisasi \`[-1, 1]\`
+          - **Metrik & Threshold:** Cosine Distance (\`default = 0.62\`)
+          - **Ukuran ONNX:** ~${ONNX_SIZE} MB
+          - **SHA-256 (\`face_embedder.onnx\`):** \`${ONNX_SHA}\`
+
+          ## Artefak & Docker Image
+          - Asset model: \`face_embedder.onnx\` & \`model_metadata.json\`
+          - Docker GHCR:
+            - \`ghcr.io/${OWNER_LOWER}/facelog:${NEXT_TAG}\`
+            - \`ghcr.io/${OWNER_LOWER}/facelog:latest\`
+
+          ## Perubahan pada Rilis Ini
+          ${CHANGES}
+
+          ## Endpoint API (APTIVA Compatible)
+          - \`GET /health\`
+          - \`POST /embed\` (\`photo\`)
+          - \`POST /verify\` (\`photo\`, \`embeddings\`)
+          EOF
+
+          gh release create "$NEXT_TAG" \
+            artifacts/face_embedder.onnx \
+            artifacts/model_metadata.json \
+            --title "$RELEASE_TITLE" \
+            --notes-file release_notes.md \
+            --target "${{ github.sha }}"
 
       - name: Trigger Render Deploy Hook (opsional)
         if: github.event_name != 'pull_request'
