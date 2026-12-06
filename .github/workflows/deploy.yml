@@ -67,5 +67,12 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Trigger Render Deploy Hook (opsional)
-        if: github.event_name != 'pull_request' && secrets.RENDER_DEPLOY_HOOK_URL != ''
-        run: curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
+        if: github.event_name != 'pull_request'
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -n "$RENDER_DEPLOY_HOOK_URL" ]; then
+            curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"
+          else
+            echo "RENDER_DEPLOY_HOOK_URL belum diset; melewati trigger Render."
+          fi
