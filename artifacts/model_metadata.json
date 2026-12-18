@@ -1,9 +1,11 @@
 {
-  "model_name": "facelog-mobilefacenet:0.1",
+  "model_name": "facelog-flash:1.0",
   "backbone": "mobilefacenet",
+  "core_source": "facelog-beta (InsightFace w600k_mbf pretrained)",
+  "detector": "det_500m.onnx (SCRFD 5-point alignment)",
   "loss": "arcface",
   "embedding_dim": 512,
-  "input_name": "input_image",
+  "input_name": "input",
   "output_name": "embedding",
   "input_size": [112, 112],
   "color_space": "RGB",
@@ -12,5 +14,11 @@
     "std": [0.5, 0.5, 0.5]
   },
   "distance_metric": "cosine_distance",
-  "default_threshold": 0.62
+  "default_threshold": 0.62,
+  "reference_thresholds": {
+    "balanced_cosine_distance": 0.62,
+    "best_accuracy_cosine_distance": 0.8245,
+    "far_1e-2_cosine_distance": 0.8354,
+    "strict_far_1e-3_cosine_distance": 0.7882
+  }
 }

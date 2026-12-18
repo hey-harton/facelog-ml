@@ -41,7 +41,7 @@ jobs:
         run: |
           LAST_TAG=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n 1)
           if [ -z "$LAST_TAG" ]; then
-            NEXT_TAG="v0.1.0"
+            NEXT_TAG="v1.0.0"
           else
             VER="${LAST_TAG#v}"
             IFS='.' read -r MAJOR MINOR PATCH <<< "$VER"
@@ -49,7 +49,7 @@ jobs:
           fi
           echo "tag=${NEXT_TAG}" >> "$GITHUB_OUTPUT"
           echo "prev_tag=${LAST_TAG}" >> "$GITHUB_OUTPUT"
-          echo "title=facelog ${NEXT_TAG}" >> "$GITHUB_OUTPUT"
+          echo "title=facelog-flash ${NEXT_TAG}" >> "$GITHUB_OUTPUT"
 
       - name: Set up Docker Buildx
         if: github.event_name != 'pull_request'
@@ -68,7 +68,7 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: docker/metadata-action@v5
         with:
-          images: ${{ env.REGISTRY }}/${{ github.repository_owner }}/facelog
+          images: ${{ env.REGISTRY }}/${{ github.repository_owner }}/facelog-flash
           tags: |
             type=raw,value=latest
             type=raw,value=${{ steps.version.outputs.tag }}
@@ -94,8 +94,10 @@ jobs:
           RELEASE_TITLE: ${{ steps.version.outputs.title }}
         run: |
           ONNX_PATH="artifacts/face_embedder.onnx"
+          DET_PATH="artifacts/det_500m.onnx"
           ONNX_SIZE=$(du -m "$ONNX_PATH" | cut -f1)
           ONNX_SHA=$(sha256sum "$ONNX_PATH" | awk '{print $1}')
+          DET_SHA=$(sha256sum "$DET_PATH" | awk '{print $1}')
           OWNER_LOWER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
 
           if [ -n "$PREV_TAG" ]; then
@@ -108,19 +110,21 @@ jobs:
           fi
 
           cat <<EOF | sed 's/^          //' > release_notes.md
-          ## Ringkasan Model
-          - **Backbone:** MobileFaceNet (ArcFace)
+          ## Ringkasan Model (\`facelog-flash\`)
+          - **Detector:** SCRFD \`det_500m.onnx\` (5-point landmark alignment)
+          - **Backbone:** MobileFaceNet ArcFace (\`w600k_mbf\` pretrained)
           - **Embedding:** 512-D (L2-normalized)
           - **Input:** \`112×112 RGB\`, normalisasi \`[-1, 1]\`
           - **Metrik & Threshold:** Cosine Distance (\`default = 0.62\`)
-          - **Ukuran ONNX:** ~${ONNX_SIZE} MB
+          - **Ukuran ONNX Embedder:** ~${ONNX_SIZE} MB
           - **SHA-256 (\`face_embedder.onnx\`):** \`${ONNX_SHA}\`
+          - **SHA-256 (\`det_500m.onnx\`):** \`${DET_SHA}\`
 
           ## Artefak & Docker Image
-          - Asset model: \`face_embedder.onnx\` & \`model_metadata.json\`
+          - Asset model: \`face_embedder.onnx\`, \`det_500m.onnx\`, & \`model_metadata.json\`
           - Docker GHCR:
-            - \`ghcr.io/${OWNER_LOWER}/facelog:${NEXT_TAG}\`
-            - \`ghcr.io/${OWNER_LOWER}/facelog:latest\`
+            - \`ghcr.io/${OWNER_LOWER}/facelog-flash:${NEXT_TAG}\`
+            - \`ghcr.io/${OWNER_LOWER}/facelog-flash:latest\`
 
           ## Perubahan pada Rilis Ini
           ${CHANGES}
@@ -133,6 +137,7 @@ jobs:
 
           gh release create "$NEXT_TAG" \
             artifacts/face_embedder.onnx \
+            artifacts/det_500m.onnx \
             artifacts/model_metadata.json \
             --title "$RELEASE_TITLE" \
             --notes-file release_notes.md \

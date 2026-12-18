@@ -62,6 +62,14 @@ body {
   font-size: 0.95rem;
 }
 
+.brand-mark-img {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: block;
+  flex-shrink: 0;
+}
+
 .nav-pill-list {
   display: flex;
   flex-direction: column;

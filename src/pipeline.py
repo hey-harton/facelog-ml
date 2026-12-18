@@ -31,6 +31,8 @@ def load_api_config(config_path: Path = CONFIG_PATH) -> dict[str, Any]:
 
     if env_model := os.getenv("FACE_MODEL_PATH"):
         cfg["model"]["onnx_path"] = env_model
+    if env_det := os.getenv("FACE_DETECTOR_PATH"):
+        cfg["detector"]["onnx_path"] = env_det
     if env_thresh := os.getenv("FACE_THRESHOLD"):
         cfg["verification"]["threshold"] = float(env_thresh)
     if env_max_mb := os.getenv("FACE_MAX_FILE_SIZE_MB"):
@@ -42,7 +44,7 @@ API_CONFIG: dict[str, Any] = load_api_config()
 
 
 class FacePipeline:
-    """Orchestrates face detection, ONNX embedding, and cosine-distance verification."""
+    """Orchestrates SCRFD face detection, 5-point alignment, ONNX embedding, and verification."""
 
     def __init__(self, cfg: dict[str, Any] | None = None) -> None:
         self.cfg = cfg or API_CONFIG
@@ -54,13 +56,19 @@ class FacePipeline:
         if not onnx_path.is_absolute():
             onnx_path = BASE_DIR / onnx_path
 
+        det_onnx_path = Path(det_cfg["onnx_path"])
+        if not det_onnx_path.is_absolute():
+            det_onnx_path = BASE_DIR / det_onnx_path
+
         self.threshold = float(ver_cfg["threshold"])
         self.detector = FaceDetector(
+            onnx_path=det_onnx_path,
             image_size=model_cfg["image_size"],
-            scale_factor=det_cfg["scale_factor"],
-            min_neighbors=det_cfg["min_neighbors"],
-            min_face_size=det_cfg["min_face_size"],
-            margin_ratio=det_cfg["margin_ratio"],
+            det_size=det_cfg.get("det_size", 640),
+            score_threshold=det_cfg.get("score_threshold", 0.5),
+            nms_threshold=det_cfg.get("nms_threshold", 0.4),
+            intra_op_threads=model_cfg.get("onnx_intra_op_threads", 2),
+            inter_op_threads=model_cfg.get("onnx_inter_op_threads", 1),
         )
         self.embedder = FaceEmbedder(
             onnx_path=onnx_path,

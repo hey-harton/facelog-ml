@@ -1,0 +1,132 @@
+{
+  "model": "MobileFaceNet (InsightFace w600k_mbf, pretrained)",
+  "license": "Bobot InsightFace: non-commercial research only",
+  "best_epoch": 0,
+  "files": {
+    "onnx": {
+      "file": "mobilefacenet.onnx",
+      "input_name": "input",
+      "input_shape": [
+        1,
+        3,
+        112,
+        112
+      ],
+      "layout": "NCHW"
+    },
+    "tflite": {
+      "file": "mobilefacenet.tflite",
+      "input_shape": [
+        1,
+        112,
+        112,
+        3
+      ],
+      "layout": "NHWC",
+      "dtype": "float32"
+    }
+  },
+  "preprocess": {
+    "mode": "align",
+    "align": true,
+    "resize": [
+      112,
+      112
+    ],
+    "color": "RGB",
+    "normalization": "(pixel - 127.5) / 127.5",
+    "mean": 127.5,
+    "std": 127.5,
+    "note": "Deteksi wajah + 5 titik (mata kiri, mata kanan, hidung, mulut kiri, mulut kanan), lalu similarity transform ke template ArcFace 112x112 (insightface.utils.face_align.norm_crop). Detektor: det_500m.onnx dari buffalo_sc."
+  },
+  "output": {
+    "embedding_dim": 512,
+    "postprocess": "L2-normalize, cosine similarity = dot product"
+  },
+  "threshold": {
+    "recommended_best_accuracy": 0.1755,
+    "FAR_1e-2": 0.1646,
+    "strict_FAR_1e-3": 0.2118,
+    "rule": "similarity > threshold => orang yang sama"
+  },
+  "verification_set": "10 identitas unseen (open-set)",
+  "metrics_holdout": {
+    "AUC": 0.9715,
+    "EER": 0.0634,
+    "ACC10": 0.9584,
+    "TAR1": 0.9426,
+    "TAR2": 0.9263,
+    "TAR3": 0.9053
+  },
+  "metrics_val_identification": {
+    "top1": 0.981,
+    "top5": 0.9952
+  },
+  "train_identities": [
+    "n000206",
+    "n000565",
+    "n000629",
+    "n000676",
+    "n000889",
+    "n000890",
+    "n000929",
+    "n001010",
+    "n001523",
+    "n001578",
+    "n001750",
+    "n001852",
+    "n001872",
+    "n001917",
+    "n001921",
+    "n002819",
+    "n002827",
+    "n002961",
+    "n003069",
+    "n003103",
+    "n003280",
+    "n003489",
+    "n003566",
+    "n003628",
+    "n003671",
+    "n004379",
+    "n004384",
+    "n004435",
+    "n004537",
+    "n004622",
+    "n005014",
+    "n005138",
+    "n005463",
+    "n005663",
+    "n006154",
+    "n006286",
+    "n006314",
+    "n006415",
+    "n006635",
+    "n006780",
+    "n006793",
+    "n006803",
+    "n006914",
+    "n007085",
+    "n007208",
+    "n007286",
+    "n007291",
+    "n007476",
+    "n007674",
+    "n008513",
+    "n008550",
+    "n008811",
+    "n008864"
+  ],
+  "holdout_identities": [
+    "n003101",
+    "n003208",
+    "n004458",
+    "n004857",
+    "n005363",
+    "n006036",
+    "n006263",
+    "n007128",
+    "n008287",
+    "n009254"
+  ]
+}

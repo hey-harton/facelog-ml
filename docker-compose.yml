@@ -1,10 +1,10 @@
 services:
-  facelog-model:
+  facelog-flash:
     build:
       context: .
       dockerfile: Dockerfile
-    image: facelog-model:v1
-    container_name: facelog-model
+    image: facelog-flash:1.0
+    container_name: facelog-flash
     ports:
       - "8001:8001"
     volumes:

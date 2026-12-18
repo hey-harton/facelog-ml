@@ -38,6 +38,9 @@ def test_root_testing_ui_returns_html() -> None:
     assert css_res.status_code == 200
     js_res = client.get("/static/app.js")
     assert js_res.status_code == 200
+    assert client.get("/favicon.ico").status_code == 200
+    assert client.get("/static/assets/logo.svg").status_code == 200
+    assert client.get("/static/assets/logo.png").status_code == 200
 
 
 def test_health_endpoint() -> None:
