@@ -1,0 +1,17 @@
+{
+  "model_name": "facelog-mobilefacenet:1.0",
+  "backbone": "mobilefacenet",
+  "pretrained_source": "InsightFace buffalo_s (w600k_mbf, WebFace600K)",
+  "loss": "arcface",
+  "embedding_dim": 512,
+  "input_name": "input.1",
+  "output_name": "516",
+  "input_size": [112, 112],
+  "color_space": "RGB",
+  "normalization": {
+    "mean": [0.5, 0.5, 0.5],
+    "std": [0.5, 0.5, 0.5]
+  },
+  "distance_metric": "cosine_distance",
+  "default_threshold": 0.62
+}
