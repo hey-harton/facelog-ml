@@ -6,6 +6,5 @@ __pycache__/
 .git/
 .env
 *.log
-artifacts/mobilefacenet.onnx
 artifacts/mobilefacenet.tflite
 artifacts/pretrained.pt

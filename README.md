@@ -13,7 +13,7 @@ Layanan inferensi pengenalan wajah *stateless* berbasis **FastAPI + ONNX Runtime
 ## Struktur Direktori
 - `app/` — FastAPI app, schema Pydantic, router API (`/health`, `/embed`, `/verify`), dan *Web Testing Console* (`pages.py` + `static/`)
 - `src/` — Pipeline inferensi (`detector.py` SCRFD 5-point alignment, `embedder.py`, `pipeline.py`)
-- `artifacts/` — `face_embedder.onnx` (`mobilefacenet.onnx`), `det_500m.onnx`, `mobilefacenet.tflite`, `pretrained.pt`, `model_config.json`, dan `model_metadata.json`
+- `artifacts/` — `mobilefacenet.onnx`, `det_500m.onnx`, `mobilefacenet.tflite`, `pretrained.pt`, `model_config.json`, dan `model_metadata.json`
 - `config/` — Konfigurasi terpusat (`api_config.json`, `logging.conf`)
 - `tests/` — Smoke test inferensi ONNX, uji kontrak API, dan uji keamanan
 

@@ -93,7 +93,7 @@ jobs:
           PREV_TAG: ${{ steps.version.outputs.prev_tag }}
           RELEASE_TITLE: ${{ steps.version.outputs.title }}
         run: |
-          ONNX_PATH="artifacts/face_embedder.onnx"
+          ONNX_PATH="artifacts/mobilefacenet.onnx"
           DET_PATH="artifacts/det_500m.onnx"
           ONNX_SIZE=$(du -m "$ONNX_PATH" | cut -f1)
           ONNX_SHA=$(sha256sum "$ONNX_PATH" | awk '{print $1}')
@@ -117,11 +117,11 @@ jobs:
           - **Input:** \`112×112 RGB\`, normalisasi \`[-1, 1]\`
           - **Metrik & Threshold:** Cosine Distance (\`default = 0.62\`)
           - **Ukuran ONNX Embedder:** ~${ONNX_SIZE} MB
-          - **SHA-256 (\`face_embedder.onnx\`):** \`${ONNX_SHA}\`
+          - **SHA-256 (\`mobilefacenet.onnx\`):** \`${ONNX_SHA}\`
           - **SHA-256 (\`det_500m.onnx\`):** \`${DET_SHA}\`
 
           ## Artefak & Docker Image
-          - Asset model: \`face_embedder.onnx\`, \`det_500m.onnx\`, & \`model_metadata.json\`
+          - Asset model: \`mobilefacenet.onnx\`, \`mobilefacenet.tflite\`, \`det_500m.onnx\`, \`model_config.json\`, & \`model_metadata.json\`
           - Docker GHCR:
             - \`ghcr.io/${OWNER_LOWER}/facelog-flash:${NEXT_TAG}\`
             - \`ghcr.io/${OWNER_LOWER}/facelog-flash:latest\`
@@ -136,8 +136,10 @@ jobs:
           EOF
 
           gh release create "$NEXT_TAG" \
-            artifacts/face_embedder.onnx \
+            artifacts/mobilefacenet.onnx \
+            artifacts/mobilefacenet.tflite \
             artifacts/det_500m.onnx \
+            artifacts/model_config.json \
             artifacts/model_metadata.json \
             --title "$RELEASE_TITLE" \
             --notes-file release_notes.md \

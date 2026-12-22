@@ -10,7 +10,7 @@
   },
   "model": {
     "name": "facelog-flash:1.0",
-    "onnx_path": "artifacts/face_embedder.onnx",
+    "onnx_path": "artifacts/mobilefacenet.onnx",
     "metadata_path": "artifacts/model_metadata.json",
     "onnx_intra_op_threads": 2,
     "onnx_inter_op_threads": 1,

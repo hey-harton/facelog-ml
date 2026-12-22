@@ -1,7 +1,9 @@
 {
   "model_name": "facelog-flash:1.0",
   "backbone": "mobilefacenet",
-  "core_source": "facelog-beta (InsightFace w600k_mbf pretrained)",
+  "core_source": "mobilefacenet_zeroshot_out (InsightFace w600k_mbf pretrained)",
+  "onnx_file": "mobilefacenet.onnx",
+  "tflite_file": "mobilefacenet.tflite",
   "detector": "det_500m.onnx (SCRFD 5-point alignment)",
   "loss": "arcface",
   "embedding_dim": 512,
