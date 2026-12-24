@@ -130,7 +130,7 @@ class FaceDetector:
         if key not in self._anchor_cache:
             y, x = np.mgrid[:feat_h, :feat_w][:2]
             centers = np.stack([x, y], axis=-1).astype(np.float32) * float(stride)
-            centers = np.stack([centers] * self._NUM_ANCHORS, axis=1).reshape(-1, 2)
+            centers = np.stack([centers] * self._NUM_ANCHORS, axis=-2).reshape(-1, 2)
             self._anchor_cache[key] = centers
         return self._anchor_cache[key]
 
